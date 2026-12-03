@@ -1,0 +1,22 @@
+# STM32CubeIDE build output
+Debug/
+Release/
+*.o
+*.d
+*.elf
+*.hex
+*.bin
+*.map
+*.list
+*.su
+*.cyclo
+
+# Eclipse workspace
+.metadata/
+
+# macOS
+.DS_Store
+
+# Private keys
+*.pem
+*.key

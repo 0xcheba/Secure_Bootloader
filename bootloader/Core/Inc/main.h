@@ -68,6 +68,7 @@ void Error_Handler(void);
 
 /* USER CODE BEGIN EFP */
 void app_switch(uint32_t msp, uint32_t reset_handler) __attribute__((noreturn));
+void enter_recovery_mode(void) __attribute__((noreturn));
 
 /* USER CODE END EFP */
 

@@ -31,8 +31,14 @@
 
 /* Private define ------------------------------------------------------------*/
 /* USER CODE BEGIN PD */
-#define APP_ADDR 0x08008000UL
-#define APP_RESET_HANLER_ADDR 0x08008004UL
+#define APP_ADDR               0x08008000UL
+#define APP_RESET_HANDLER_ADDR (APP_ADDR + 4UL)
+#define STACK_BOTTOM           0x20000400UL // minimal stack size == 0x400
+#define STACK_TOP              0x2001C000UL
+#define VTSIZE                 0x000001D8UL
+#define START_OF_APP           (APP_ADDR + VTSIZE)
+#define END_OF_APP             (APP_ADDR + 478UL * 1024UL)
+
 /* USER CODE END PD */
 
 /* Private macro -------------------------------------------------------------*/
@@ -104,9 +110,22 @@ int main(void)
 //  LL_TIM_EnableCounter(TIM6);
 
   uint32_t app_stack = *(uint32_t*) APP_ADDR;
-  uint32_t app_reset_handler = *(uint32_t*) APP_RESET_HANLER_ADDR;
+  uint32_t app_reset_handler = *(uint32_t*) APP_RESET_HANDLER_ADDR;
+
+  if (app_stack < STACK_BOTTOM ||
+		  app_stack > STACK_TOP ||
+		  app_stack % 8 != 0)
+	  enter_recovery_mode();
+
+  if ((app_reset_handler & 1UL) != 1 ||
+		  app_reset_handler < START_OF_APP ||
+		  app_reset_handler >= END_OF_APP)
+	  enter_recovery_mode();
+
 
   __disable_irq();
+
+  SysTick->CTRL = 0;
 
   uint8_t it_pages = SCnSCB->ICTR & SCnSCB_ICTR_INTLINESNUM_Msk;
   for (uint8_t i = 0; i <= it_pages; i++)
@@ -170,7 +189,10 @@ void SystemClock_Config(void)
 }
 
 /* USER CODE BEGIN 4 */
-
+void enter_recovery_mode(void)
+{
+	while(1) {}
+}
 /* USER CODE END 4 */
 
 /**
